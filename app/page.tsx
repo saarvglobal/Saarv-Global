@@ -157,6 +157,606 @@ const getDB = () => {
   }
 }
 
+// Trait analysis data for report generation
+const TRAIT_ANALYSIS = {
+  "Growth Mindset": {
+    excellent: { min: 85, interpretation: "strongly believes in learning, self-improvement, and moving forward after failure. Sees challenges as opportunities.", careerImpact: "High long-term career sustainability, adaptability, and promotion potential.", suggestion: "Continue setting learning goals every 6 months and track skill progress." },
+    veryStrong: { min: 70, interpretation: "has a strong belief in personal development and views setbacks as learning experiences.", careerImpact: "Good career adaptability and growth trajectory.", suggestion: "Set quarterly learning goals and embrace challenging projects." },
+    good: { min: 55, interpretation: "generally believes in self-improvement but may occasionally doubt abilities.", careerImpact: "Moderate adaptability; may need encouragement during setbacks.", suggestion: "Practice reframing failures as learning opportunities." },
+    moderate: { min: 0, interpretation: "may sometimes feel abilities are fixed and struggle with setbacks.", careerImpact: "May need structured support during challenging periods.", suggestion: "Work on developing a more growth-oriented perspective through mentorship." }
+  },
+  "Achievement Motivation": {
+    excellent: { min: 85, interpretation: "is highly driven by success, respect, and accomplishment.", careerImpact: "Strong fit for competitive, goal-driven careers such as management, consulting, leadership, and corporate roles.", suggestion: "Channel ambition into measurable milestones (certifications, internships, leadership roles)." },
+    veryStrong: { min: 70, interpretation: "shows strong drive for achievement and recognition.", careerImpact: "Well-suited for competitive environments and leadership tracks.", suggestion: "Set ambitious but achievable goals and track progress regularly." },
+    good: { min: 55, interpretation: "has moderate achievement drive with balanced priorities.", careerImpact: "Good for steady career growth in supportive environments.", suggestion: "Identify key motivators and align career choices accordingly." },
+    moderate: { min: 0, interpretation: "may need external motivation to pursue ambitious goals.", careerImpact: "Better suited for collaborative rather than highly competitive environments.", suggestion: "Find intrinsic motivators and connect work to personal values." }
+  },
+  "Emotional Intelligence": {
+    excellent: { min: 85, interpretation: "shows emotional maturity, empathy, and balanced emotional responses.", careerImpact: "Excellent for teamwork, leadership development, HR, training, counseling, and management roles.", suggestion: "Practice advanced communication and conflict-handling skills to enhance leadership readiness." },
+    veryStrong: { min: 70, interpretation: "demonstrates strong emotional awareness and empathy.", careerImpact: "Well-suited for people-oriented roles and leadership positions.", suggestion: "Continue developing active listening and emotional regulation skills." },
+    good: { min: 55, interpretation: "has good emotional awareness with room for improvement in certain areas.", careerImpact: "Suitable for most collaborative work environments.", suggestion: "Practice recognizing emotional triggers and responding thoughtfully." },
+    moderate: { min: 0, interpretation: "may sometimes struggle with emotional awareness or regulation.", careerImpact: "May benefit from roles with structured interactions initially.", suggestion: "Focus on developing self-awareness through reflection and feedback." }
+  },
+  "Logical Thinking": {
+    excellent: { min: 85, interpretation: "Decision-making is primarily logic-based rather than impulsive.", careerImpact: "Strong for analytical, strategic, corporate, research, and planning careers.", suggestion: "Develop data interpretation and critical thinking through case studies and projects." },
+    veryStrong: { min: 70, interpretation: "shows strong analytical abilities and systematic thinking.", careerImpact: "Well-suited for roles requiring analysis and strategic planning.", suggestion: "Continue developing problem-solving skills through complex projects." },
+    good: { min: 55, interpretation: "demonstrates good logical reasoning with occasional intuitive decisions.", careerImpact: "Suitable for roles that balance analysis with creativity.", suggestion: "Practice structured decision-making frameworks." },
+    moderate: { min: 0, interpretation: "may rely more on intuition than systematic analysis.", careerImpact: "May excel in creative or people-oriented roles.", suggestion: "Develop analytical skills through data-driven projects." }
+  },
+  "Learning Agility": {
+    excellent: { min: 85, interpretation: "enjoys learning new skills and personal growth.", careerImpact: "High future employability and adaptability in evolving industries.", suggestion: "Regularly upskill in digital, communication, and leadership tools." },
+    veryStrong: { min: 70, interpretation: "shows strong appetite for learning and skill development.", careerImpact: "Good adaptability for changing industry demands.", suggestion: "Pursue continuous learning through courses and certifications." },
+    good: { min: 55, interpretation: "is open to learning but may prefer familiar areas.", careerImpact: "Moderate adaptability; may need encouragement for new skill areas.", suggestion: "Challenge yourself to learn one new skill every quarter." },
+    moderate: { min: 0, interpretation: "may prefer sticking to known skills and methods.", careerImpact: "May need structured training for new competencies.", suggestion: "Start with small, manageable learning goals to build confidence." }
+  },
+  "Stress Management": {
+    excellent: { min: 85, interpretation: "handles stress exceptionally well and thrives under pressure.", careerImpact: "Excellent for high-pressure, fast-paced environments.", suggestion: "Continue maintaining healthy stress management practices." },
+    veryStrong: { min: 70, interpretation: "manages stress well with effective coping strategies.", careerImpact: "Good fit for demanding roles with proper support.", suggestion: "Develop additional resilience techniques for peak periods." },
+    good: { min: 55, interpretation: "handles stress moderately well but feels pressure during multitasking with tight deadlines.", careerImpact: "May feel challenged in high-pressure, chaotic work environments initially.", suggestion: "Practice time management techniques, prioritization tools, and mindfulness habits." },
+    moderate: { min: 0, interpretation: "may struggle with high-pressure situations.", careerImpact: "Better suited for roles with predictable workloads initially.", suggestion: "Develop stress management techniques and seek balanced work environments." }
+  },
+  "Adaptability": {
+    excellent: { min: 85, interpretation: "thrives in changing environments and embraces uncertainty.", careerImpact: "Excellent for dynamic industries and startup environments.", suggestion: "Leverage adaptability as a key strength in career development." },
+    veryStrong: { min: 70, interpretation: "adapts well to change with minimal adjustment time.", careerImpact: "Good fit for evolving roles and industries.", suggestion: "Continue embracing change and uncertain situations." },
+    good: { min: 55, interpretation: "prefers predictable and structured environments.", careerImpact: "Best suited for organized, system-based roles. May need time to adjust to uncertain environments.", suggestion: "Gradually expose yourself to dynamic projects and leadership simulations." },
+    moderate: { min: 0, interpretation: "strongly prefers stability and may find change challenging.", careerImpact: "Best suited for established, structured organizations.", suggestion: "Practice adapting to small changes before taking on larger transitions." }
+  },
+  "Collaboration & Teamwork": {
+    excellent: { min: 85, interpretation: "excels in team environments and prioritizes collective success.", careerImpact: "Excellent team contributor and future team leader.", suggestion: "Participate in group projects, clubs, and leadership activities." },
+    veryStrong: { min: 70, interpretation: "prefers supportive and collaborative environments.", careerImpact: "Strong team contributor with leadership potential.", suggestion: "Take on coordination roles in team projects." },
+    good: { min: 55, interpretation: "works well in teams with good individual contribution balance.", careerImpact: "Suitable for roles requiring both independent and team work.", suggestion: "Develop facilitation and coordination skills." },
+    moderate: { min: 0, interpretation: "may prefer independent work over team collaboration.", careerImpact: "May excel in specialist or independent contributor roles.", suggestion: "Practice collaborative skills through structured team activities." }
+  },
+  "Responsibility & Discipline": {
+    excellent: { min: 85, interpretation: "is highly responsible, reliable, and consistent.", careerImpact: "Strong employer trust potential and leadership credibility.", suggestion: "Take ownership roles in academic or professional groups." },
+    veryStrong: { min: 70, interpretation: "demonstrates strong reliability and accountability.", careerImpact: "Well-suited for roles requiring trust and follow-through.", suggestion: "Continue building reputation for dependability." },
+    good: { min: 55, interpretation: "generally reliable with occasional need for external accountability.", careerImpact: "Good for structured environments with clear expectations.", suggestion: "Develop personal systems for tracking commitments." },
+    moderate: { min: 0, interpretation: "may benefit from external structure and accountability.", careerImpact: "Best in roles with clear guidelines and regular check-ins.", suggestion: "Build habits around commitment tracking and follow-through." }
+  },
+  "Risk Orientation": {
+    excellent: { min: 85, interpretation: "is comfortable taking calculated risks and making decisions with uncertainty.", careerImpact: "Excellent for entrepreneurial, innovation, and leadership roles.", suggestion: "Leverage risk-taking ability in strategic career moves." },
+    veryStrong: { min: 70, interpretation: "shows good balance between risk-taking and caution.", careerImpact: "Good for roles requiring innovation within structured environments.", suggestion: "Continue developing confidence in decision-making." },
+    good: { min: 55, interpretation: "has moderate risk-taking ability; prefers calculated decisions.", careerImpact: "Good for stable corporate careers, may require confidence for entrepreneurial roles.", suggestion: "Practice decision-making in low-risk simulations to build confidence." },
+    moderate: { min: 0, interpretation: "prefers security and may avoid uncertain situations.", careerImpact: "Best suited for stable, predictable career paths.", suggestion: "Gradually build risk tolerance through small calculated decisions." }
+  }
+}
+
+// Calculate section scores from answers
+const calculateScores = (answers: Record<number, string>) => {
+  const sections = [
+    "Growth Mindset", "Achievement Motivation", "Emotional Intelligence",
+    "Logical Thinking", "Learning Agility", "Stress Management",
+    "Adaptability", "Collaboration & Teamwork", "Responsibility & Discipline", "Risk Orientation"
+  ]
+  
+  const scoreMap: Record<string, number> = {
+    "Strongly Agree": 100,
+    "Agree": 80,
+    "Neutral": 60,
+    "Disagree": 40,
+    "Strongly Disagree": 20
+  }
+  
+  const sectionScores: Record<string, number> = {}
+  
+  sections.forEach(section => {
+    const sectionQuestions = QUESTIONS.filter(q => q.section === section)
+    const sectionAnswers = sectionQuestions.map(q => answers[q.id]).filter(Boolean)
+    if (sectionAnswers.length > 0) {
+      const total = sectionAnswers.reduce((sum, ans) => sum + (scoreMap[ans] || 60), 0)
+      sectionScores[section] = Math.round(total / sectionAnswers.length)
+    } else {
+      sectionScores[section] = 60
+    }
+  })
+  
+  return sectionScores
+}
+
+// Get trait level based on score
+const getTraitLevel = (score: number): "excellent" | "veryStrong" | "good" | "moderate" => {
+  if (score >= 85) return "excellent"
+  if (score >= 70) return "veryStrong"
+  if (score >= 55) return "good"
+  return "moderate"
+}
+
+// Get trait label for display
+const getTraitLabel = (level: string): string => {
+  const labels: Record<string, string> = {
+    excellent: "Excellent",
+    veryStrong: "Very Strong",
+    good: "Good",
+    moderate: "Moderate"
+  }
+  return labels[level] || "Moderate"
+}
+
+// Generate career domains based on scores
+const generateCareerDomains = (scores: Record<string, number>) => {
+  const domains: string[] = []
+  
+  if (scores["Achievement Motivation"] >= 70 && scores["Logical Thinking"] >= 70) {
+    domains.push("Management & Business Administration")
+  }
+  if (scores["Emotional Intelligence"] >= 70 && scores["Collaboration & Teamwork"] >= 70) {
+    domains.push("Human Resources")
+    domains.push("Psychology / Counseling")
+  }
+  if (scores["Responsibility & Discipline"] >= 70 && scores["Achievement Motivation"] >= 70) {
+    domains.push("Corporate Leadership Roles")
+  }
+  if (scores["Learning Agility"] >= 70) {
+    domains.push("Education & Training")
+    domains.push("Research & Policy Role")
+  }
+  if (scores["Logical Thinking"] >= 70) {
+    domains.push("Consulting")
+    domains.push("Business Analysis")
+    domains.push("Strategy & Planning")
+  }
+  
+  // Ensure at least some domains
+  if (domains.length < 3) {
+    if (!domains.includes("Business Analysis")) domains.push("Business Analysis")
+    if (!domains.includes("Consulting")) domains.push("Consulting")
+    if (!domains.includes("Strategy & Planning")) domains.push("Strategy & Planning")
+  }
+  
+  return domains.slice(0, 9)
+}
+
+// Generate PDF Report
+const generatePDFReport = async (submission: Submission, userName: string) => {
+  const jsPDF = (await import("jspdf")).default
+  const doc = new jsPDF()
+  
+  const scores = calculateScores(submission.answers)
+  const overallScore = Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / Object.keys(scores).length)
+  
+  const pink = "#E8415A"
+  const purple = "#9B5DE5"
+  const darkText = "#1a1225"
+  const mutedText = "#666666"
+  
+  let pageNum = 1
+  
+  const addPageNumber = () => {
+    doc.setFontSize(10)
+    doc.setTextColor(mutedText)
+    doc.text(`Page ${pageNum} of 9`, 105, 290, { align: "center" })
+    pageNum++
+  }
+  
+  const addNewPage = () => {
+    doc.addPage()
+    addPageNumber()
+  }
+  
+  // PAGE 1: Cover with student details and overall score
+  doc.setFontSize(24)
+  doc.setTextColor(pink)
+  doc.text("Psychometric Assessment Report", 105, 30, { align: "center" })
+  
+  // Student Details Box
+  doc.setFillColor(248, 247, 252)
+  doc.roundedRect(15, 45, 180, 50, 3, 3, "F")
+  doc.setFontSize(14)
+  doc.setTextColor(darkText)
+  doc.text("STUDENT DETAILS", 20, 55)
+  
+  doc.setFontSize(11)
+  doc.setTextColor(mutedText)
+  doc.text(`Name: ${userName}`, 20, 65)
+  doc.text(`Email: ${submission.userEmail}`, 20, 73)
+  doc.text(`Assessment: Career-Oriented Psychometric Profiling`, 20, 81)
+  doc.text(`Date: ${new Date(submission.submittedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`, 20, 89)
+  
+  // Overall Score Section
+  doc.setFontSize(16)
+  doc.setTextColor(darkText)
+  doc.text("OVERALL CAREER READINESS SCORE", 105, 115, { align: "center" })
+  
+  // Score circle
+  doc.setFillColor(155, 93, 229)
+  doc.circle(105, 145, 25, "F")
+  doc.setFontSize(24)
+  doc.setTextColor(255, 255, 255)
+  doc.text(`${overallScore}%`, 105, 150, { align: "center" })
+  
+  // Score interpretation
+  doc.setFontSize(11)
+  doc.setTextColor(mutedText)
+  const interpretation = overallScore >= 80 
+    ? `${userName.split(" ")[0]} demonstrates strong readiness for structured, growth-oriented academic and professional careers.`
+    : overallScore >= 60
+    ? `${userName.split(" ")[0]} shows good potential with areas for targeted development.`
+    : `${userName.split(" ")[0]} has foundational strengths with significant growth opportunities.`
+  
+  const splitInterpretation = doc.splitTextToSize(interpretation, 170)
+  doc.text(splitInterpretation, 105, 180, { align: "center" })
+  
+  // Score Chart
+  doc.setFontSize(12)
+  doc.setTextColor(darkText)
+  doc.text("Trait Scores Overview", 20, 200)
+  
+  const traits = Object.entries(scores)
+  const barStartX = 20
+  const barWidth = 100
+  const barHeight = 8
+  let barY = 210
+  
+  traits.forEach(([trait, score]) => {
+    doc.setFontSize(8)
+    doc.setTextColor(mutedText)
+    doc.text(trait, barStartX, barY - 2)
+    
+    // Background bar
+    doc.setFillColor(240, 240, 240)
+    doc.roundedRect(barStartX, barY, barWidth, barHeight, 2, 2, "F")
+    
+    // Score bar with gradient effect
+    const scoreWidth = (score / 100) * barWidth
+    if (score >= 85) {
+      doc.setFillColor(34, 197, 94) // green
+    } else if (score >= 70) {
+      doc.setFillColor(59, 130, 246) // blue
+    } else if (score >= 55) {
+      doc.setFillColor(234, 179, 8) // yellow
+    } else {
+      doc.setFillColor(239, 68, 68) // red
+    }
+    doc.roundedRect(barStartX, barY, scoreWidth, barHeight, 2, 2, "F")
+    
+    // Score text
+    doc.setFontSize(9)
+    doc.setTextColor(darkText)
+    doc.text(`${score}%`, barStartX + barWidth + 5, barY + 6)
+    
+    barY += 16
+  })
+  
+  addPageNumber()
+  
+  // PAGES 2-5: Trait Analysis
+  const traitEntries = Object.entries(scores)
+  let traitIndex = 0
+  
+  for (let page = 0; page < 4; page++) {
+    addNewPage()
+    doc.setFontSize(16)
+    doc.setTextColor(pink)
+    doc.text("PERSONALITY TRAIT SCORES (CAREER PERSPECTIVE)", 105, 20, { align: "center" })
+    
+    let yPos = 35
+    const traitsPerPage = page === 0 ? 3 : 3
+    
+    for (let i = 0; i < traitsPerPage && traitIndex < traitEntries.length; i++) {
+      const [trait, score] = traitEntries[traitIndex]
+      const level = getTraitLevel(score)
+      const analysis = TRAIT_ANALYSIS[trait as keyof typeof TRAIT_ANALYSIS][level]
+      
+      // Trait header
+      doc.setFillColor(248, 247, 252)
+      doc.roundedRect(15, yPos, 180, 55, 3, 3, "F")
+      
+      doc.setFontSize(13)
+      doc.setTextColor(purple)
+      doc.text(`${traitIndex + 1}. ${trait.toUpperCase()}`, 20, yPos + 10)
+      
+      // Score badge
+      doc.setFontSize(20)
+      doc.setTextColor(pink)
+      doc.text(`${score}%`, 175, yPos + 12, { align: "right" })
+      
+      doc.setFontSize(9)
+      doc.setTextColor(mutedText)
+      doc.text(getTraitLabel(level), 175, yPos + 20, { align: "right" })
+      
+      // Interpretation
+      doc.setFontSize(10)
+      doc.setTextColor(darkText)
+      doc.text("Interpretation:", 20, yPos + 22)
+      doc.setTextColor(mutedText)
+      const interpText = doc.splitTextToSize(`${userName.split(" ")[0]} ${analysis.interpretation}`, 150)
+      doc.text(interpText, 20, yPos + 28)
+      
+      // Career Impact
+      doc.setTextColor(darkText)
+      doc.text("Career Impact:", 20, yPos + 38)
+      doc.setTextColor(mutedText)
+      const careerText = doc.splitTextToSize(analysis.careerImpact, 150)
+      doc.text(careerText, 20, yPos + 44)
+      
+      // Suggestion
+      doc.setTextColor(darkText)
+      doc.text("Suggestion:", 20, yPos + 52)
+      doc.setTextColor(mutedText)
+      const suggestText = doc.splitTextToSize(analysis.suggestion, 150)
+      doc.text(suggestText, 20, yPos + 58)
+      
+      yPos += 70
+      traitIndex++
+    }
+  }
+  
+  // PAGE 6: Career Profile Summary & Domains
+  addNewPage()
+  doc.setFontSize(16)
+  doc.setTextColor(pink)
+  doc.text("CAREER PERSONALITY PROFILE SUMMARY", 105, 20, { align: "center" })
+  
+  doc.setFillColor(248, 247, 252)
+  doc.roundedRect(15, 30, 180, 40, 3, 3, "F")
+  
+  doc.setFontSize(11)
+  doc.setTextColor(darkText)
+  doc.text(`${userName.split(" ")[0]} is best described as:`, 20, 42)
+  
+  doc.setTextColor(mutedText)
+  const profileSummary = `A disciplined, growth-driven, emotionally intelligent, achievement-oriented learner with strong leadership potential in structured professional environments.`
+  const summaryLines = doc.splitTextToSize(profileSummary, 170)
+  doc.text(summaryLines, 20, 52)
+  
+  // Career Domains
+  doc.setFontSize(14)
+  doc.setTextColor(purple)
+  doc.text(`BEST CAREER DOMAINS FOR ${userName.split(" ")[0].toUpperCase()}`, 20, 85)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  doc.text("Based on personality alignment:", 20, 93)
+  
+  const domains = generateCareerDomains(scores)
+  let domainY = 102
+  domains.forEach(domain => {
+    doc.setFillColor(232, 65, 90)
+    doc.circle(23, domainY - 2, 2, "F")
+    doc.setTextColor(darkText)
+    doc.text(domain, 28, domainY)
+    domainY += 10
+  })
+  
+  // Work Environment Fit
+  doc.setFontSize(14)
+  doc.setTextColor(purple)
+  doc.text("WORK ENVIRONMENT FIT", 20, domainY + 15)
+  
+  doc.setFontSize(11)
+  doc.setTextColor(darkText)
+  doc.text("Best environment:", 20, domainY + 27)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  const bestEnv = ["Structured organizations", "Supportive culture", "Learning-focused companies", "Clear role expectations", "Growth-oriented leadership"]
+  let envY = domainY + 35
+  bestEnv.forEach(env => {
+    doc.text(`• ${env}`, 25, envY)
+    envY += 8
+  })
+  
+  doc.setFontSize(11)
+  doc.setTextColor(darkText)
+  doc.text("Less suitable initially:", 20, envY + 5)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  const lessEnv = ["Highly chaotic, unstructured roles", "Extreme multitasking pressure roles"]
+  envY += 13
+  lessEnv.forEach(env => {
+    doc.text(`• ${env}`, 25, envY)
+    envY += 8
+  })
+  
+  // PAGE 7: Career Development Suggestions
+  addNewPage()
+  doc.setFontSize(16)
+  doc.setTextColor(pink)
+  doc.text("CAREER DEVELOPMENT SUGGESTIONS", 105, 20, { align: "center" })
+  
+  // Short-term
+  doc.setFontSize(12)
+  doc.setTextColor(purple)
+  doc.text("Short-Term (Next 1-2 Years)", 20, 35)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  const shortTerm = ["Skill certifications", "Internship exposure", "Leadership activities", "Communication skill development", "Career mentoring"]
+  let stY = 43
+  shortTerm.forEach(item => {
+    doc.text(`• ${item}`, 25, stY)
+    stY += 8
+  })
+  
+  // Mid-term
+  doc.setFontSize(12)
+  doc.setTextColor(purple)
+  doc.text("Mid-Term (3-5 Years)", 20, stY + 10)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  const midTerm = ["Specialized domain mastery", "Leadership responsibility", "Strategic project involvement", "Career role clarity"]
+  let mtY = stY + 18
+  midTerm.forEach(item => {
+    doc.text(`• ${item}`, 25, mtY)
+    mtY += 8
+  })
+  
+  // Long-term
+  doc.setFontSize(12)
+  doc.setTextColor(purple)
+  doc.text("Long-Term", 20, mtY + 10)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  const longTerm = ["Leadership or managerial roles", "Advisory or strategic positions", "Mentorship roles"]
+  let ltY = mtY + 18
+  longTerm.forEach(item => {
+    doc.text(`• ${item}`, 25, ltY)
+    ltY += 8
+  })
+  
+  // Personality Development Plan
+  doc.setFontSize(14)
+  doc.setTextColor(purple)
+  doc.text("PERSONALITY DEVELOPMENT PLAN", 20, ltY + 15)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(darkText)
+  doc.text(`${userName.split(" ")[0]} should focus on:`, 20, ltY + 25)
+  
+  doc.setTextColor(mutedText)
+  const devPlan = ["Multitasking improvement", "Pressure management", "Adaptability growth", "Confidence in uncertain situations"]
+  let dpY = ltY + 33
+  devPlan.forEach(item => {
+    doc.text(`• ${item}`, 25, dpY)
+    dpY += 8
+  })
+  
+  doc.text("These will transform into a complete professional leader.", 20, dpY + 5)
+  
+  // Final Conclusion
+  doc.setFontSize(14)
+  doc.setTextColor(purple)
+  doc.text("FINAL CAREER CONCLUSION", 20, dpY + 20)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  const conclusion = `${userName} possesses excellent career potential with strong psychological foundations for long-term success. With structured growth, learning continuity, and leadership exposure, they can achieve high professional recognition and career satisfaction.`
+  const conclusionLines = doc.splitTextToSize(conclusion, 170)
+  doc.text(conclusionLines, 20, dpY + 30)
+  
+  // PAGE 8-9: Saarv Global Recommendations
+  addNewPage()
+  doc.setFontSize(16)
+  doc.setTextColor(pink)
+  doc.text("SAARV GLOBAL - RECOMMENDATION", 105, 20, { align: "center" })
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  const recIntro = `${userName.split(" ")[0]} has strong logical thinking, learning agility, discipline, and achievement motivation, which makes them ideal for tech-management, analytical, and strategic technology careers rather than only hardcore coding roles.`
+  const recIntroLines = doc.splitTextToSize(recIntro, 170)
+  doc.text(recIntroLines, 20, 35)
+  
+  doc.setFontSize(14)
+  doc.setTextColor(purple)
+  doc.text("BEST MASTER'S OPTIONS", 20, 55)
+  
+  // MS Options
+  const msOptions = [
+    { title: "MS in Business Analytics / Data Analytics", stars: 3, why: "Uses logic + analysis, Less coding pressure than pure CS, High global demand, Leadership + strategy potential", careers: "Business Analyst, Data Analyst, Strategy Analyst, Consultant" },
+    { title: "MS in Management Information Systems (MIS)", stars: 2, why: "Tech + management combination, Structured corporate roles, Leadership growth", careers: "IT Consultant, Systems Analyst, Project Manager, Business Technology Analyst" },
+    { title: "MS in Information Technology Management", stars: 1, why: "Best for leadership-oriented tech professionals, Less hardcore programming, Strong career ladder", careers: "IT Manager, Digital Transformation Consultant, Technology Strategist" }
+  ]
+  
+  let msY = 65
+  msOptions.forEach((opt, idx) => {
+    doc.setFillColor(248, 247, 252)
+    doc.roundedRect(15, msY, 180, 45, 3, 3, "F")
+    
+    doc.setFontSize(11)
+    doc.setTextColor(darkText)
+    doc.text(`${idx + 1}. ${opt.title}`, 20, msY + 10)
+    
+    // Stars
+    doc.setTextColor(234, 179, 8)
+    doc.text("★".repeat(opt.stars), 175, msY + 10, { align: "right" })
+    
+    doc.setFontSize(9)
+    doc.setTextColor(mutedText)
+    doc.text("Why best fit:", 20, msY + 18)
+    const whyLines = doc.splitTextToSize(opt.why, 165)
+    doc.text(whyLines, 20, msY + 24)
+    
+    doc.setTextColor(purple)
+    doc.text("Careers:", 20, msY + 36)
+    doc.setTextColor(mutedText)
+    doc.text(opt.careers, 40, msY + 36)
+    
+    msY += 52
+  })
+  
+  // PAGE 9: Additional recommendations
+  addNewPage()
+  doc.setFontSize(14)
+  doc.setTextColor(purple)
+  doc.text("ADDITIONAL OPTIONS", 20, 25)
+  
+  doc.setFillColor(248, 247, 252)
+  doc.roundedRect(15, 32, 180, 35, 3, 3, "F")
+  
+  doc.setFontSize(11)
+  doc.setTextColor(darkText)
+  doc.text("4. MS in AI / Data Science (Optional)", 20, 42)
+  doc.setFontSize(9)
+  doc.setTextColor(mutedText)
+  doc.text("Only recommended if they enjoy: Statistics, Coding, Research", 20, 50)
+  
+  doc.setFontSize(11)
+  doc.setTextColor(darkText)
+  doc.text("5. MBA in Technology Management (Later Option)", 20, 60)
+  doc.setFontSize(9)
+  doc.setTextColor(mutedText)
+  doc.text("After 2-3 years of work experience.", 20, 68)
+  
+  // Less Recommended
+  doc.setFontSize(12)
+  doc.setTextColor(239, 68, 68)
+  doc.text("LESS RECOMMENDED", 20, 85)
+  
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  doc.text("(Not unsuitable, but less aligned)", 20, 93)
+  const lessRec = ["Pure Software Engineering", "Hardcore Programming Research Tracks", "Very chaotic startup roles initially"]
+  let lrY = 102
+  lessRec.forEach(item => {
+    doc.text(`• ${item}`, 25, lrY)
+    lrY += 8
+  })
+  
+  // Career Vision Path
+  doc.setFontSize(14)
+  doc.setTextColor(purple)
+  doc.text("CAREER VISION PATH", 20, lrY + 15)
+  
+  // Visual path
+  const pathY = lrY + 30
+  doc.setFillColor(232, 65, 90)
+  doc.roundedRect(20, pathY, 50, 20, 3, 3, "F")
+  doc.setTextColor(255, 255, 255)
+  doc.setFontSize(8)
+  doc.text("Bachelor's", 45, pathY + 10, { align: "center" })
+  doc.text("(Current)", 45, pathY + 16, { align: "center" })
+  
+  doc.setDrawColor(155, 93, 229)
+  doc.line(70, pathY + 10, 85, pathY + 10)
+  doc.text("→", 78, pathY + 11)
+  
+  doc.setFillColor(155, 93, 229)
+  doc.roundedRect(85, pathY, 55, 20, 3, 3, "F")
+  doc.setTextColor(255, 255, 255)
+  doc.text("Master's", 112, pathY + 10, { align: "center" })
+  doc.text("Analytics/MIS", 112, pathY + 16, { align: "center" })
+  
+  doc.line(140, pathY + 10, 155, pathY + 10)
+  doc.text("→", 148, pathY + 11)
+  
+  doc.setFillColor(59, 130, 246)
+  doc.roundedRect(155, pathY, 40, 20, 3, 3, "F")
+  doc.setTextColor(255, 255, 255)
+  doc.text("Leadership/", 175, pathY + 10, { align: "center" })
+  doc.text("Strategy", 175, pathY + 16, { align: "center" })
+  
+  // Footer
+  doc.setFontSize(10)
+  doc.setTextColor(mutedText)
+  doc.text("Report generated by Saarv Global - Career-Oriented Psychometric Profiling", 105, 280, { align: "center" })
+  
+  // Save PDF
+  doc.save(`Psychometric_Report_${userName.replace(/\s+/g, "_")}.pdf`)
+}
+
 // Logo Component
 function SaarvLogo({ size = 140 }: { size?: number }) {
   return (
@@ -1347,22 +1947,40 @@ function DashboardPage({ user, onLogout, onNewAssessment }: { user: User; onLogo
                       borderRadius: 20,
                       fontSize: 12,
                       fontWeight: 700,
-                      background: s.status === "approved" ? "rgba(34,197,94,0.15)" : "rgba(234,179,8,0.15)",
-                      color: s.status === "approved" ? "#22c55e" : "#eab308",
-                      border: `1px solid ${s.status === "approved" ? "rgba(34,197,94,0.3)" : "rgba(234,179,8,0.3)"}`,
+                      background: s.status === "approved" ? "rgba(34,197,94,0.15)" : s.status === "rejected" ? "rgba(239,68,68,0.15)" : "rgba(234,179,8,0.15)",
+                      color: s.status === "approved" ? "#22c55e" : s.status === "rejected" ? "#ef4444" : "#eab308",
+                      border: `1px solid ${s.status === "approved" ? "rgba(34,197,94,0.3)" : s.status === "rejected" ? "rgba(239,68,68,0.3)" : "rgba(234,179,8,0.3)"}`,
                     }}
                   >
-                    {s.status === "approved" ? "✓ Approved" : "⏳ Pending Review"}
+                    {s.status === "approved" ? "Approved" : s.status === "rejected" ? "Rejected" : "Pending Review"}
                   </div>
-                  {s.status === "approved" && s.reportUrl && (
+                  {s.status === "approved" && (
                     <div style={{ marginTop: 10 }}>
-                      <a href={s.reportUrl} download style={{ textDecoration: "none" }}>
-                        <GradBtn sm>⬇ Download Report</GradBtn>
-                      </a>
+                      <GradBtn sm onClick={() => generatePDFReport(s, s.userName)}>
+                        Download Report
+                      </GradBtn>
                     </div>
                   )}
-                  {s.status === "approved" && !s.reportUrl && (
-                    <div style={{ marginTop: 10, fontSize: 12, color: BRAND.muted }}>Report will be emailed soon</div>
+                  {s.status === "pending" && (
+                    <div style={{ marginTop: 10, fontSize: 12, color: BRAND.muted }}>Report will be available after approval</div>
+                  )}
+                  {s.status === "rejected" && (
+                    <div style={{ marginTop: 10 }}>
+                      <div
+                        style={{
+                          display: "inline-block",
+                          padding: "6px 14px",
+                          borderRadius: 20,
+                          fontSize: 12,
+                          fontWeight: 700,
+                          background: "rgba(239,68,68,0.15)",
+                          color: "#ef4444",
+                          border: "1px solid rgba(239,68,68,0.3)",
+                        }}
+                      >
+                        Payment Rejected
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>
@@ -1602,7 +2220,7 @@ function AdminPage({ onLogout }: { onLogout: () => void }) {
                           fontWeight: 700,
                         }}
                       >
-                        ✓ Approve
+                        Approve
                       </button>
                       <button
                         onClick={() => reject(s.id)}
@@ -1617,9 +2235,26 @@ function AdminPage({ onLogout }: { onLogout: () => void }) {
                           fontWeight: 700,
                         }}
                       >
-                        ✗ Reject
+                        Reject
                       </button>
                     </div>
+                  )}
+                  {s.status === "approved" && (
+                    <button
+                      onClick={() => generatePDFReport(s, s.userName)}
+                      style={{
+                        background: BRAND.grad,
+                        border: "none",
+                        color: "white",
+                        borderRadius: 8,
+                        padding: "8px 16px",
+                        cursor: "pointer",
+                        fontSize: 13,
+                        fontWeight: 700,
+                      }}
+                    >
+                      Generate Report
+                    </button>
                   )}
                 </div>
               </div>
